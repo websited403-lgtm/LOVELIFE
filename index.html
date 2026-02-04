@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Someone Special 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; font-family: 'Poppins', sans-serif;
+            background: #fff0f3; touch-action: manipulation;
+        }
+
+        /* Name Screen */
+        #name-screen {
+            position: fixed; width: 100%; height: 100%;
+            background: #ffccd5; display: flex;
+            justify-content: center; align-items: center; z-index: 200;
+        }
+
+        .input-card {
+            background: white; padding: 30px; border-radius: 20px;
+            text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 85%; max-width: 320px;
+        }
+
+        h2 { color: #ff4d6d; font-size: 1.3rem; margin-bottom: 20px; font-weight: 600; }
+
+        input {
+            padding: 15px; border: 2px solid #ff4d6d; border-radius: 15px;
+            margin-bottom: 20px; width: 85%; outline: none; font-size: 1rem;
+            text-align: center; color: #d63384; font-family: 'Poppins', sans-serif;
+        }
+
+        /* Garden Screen */
+        #garden-container {
+            width: 100%; height: 100%; position: relative;
+            background: linear-gradient(to bottom, #fff0f3, #ffccd5);
+            display: none;
+        }
+
+        .header {
+            position: absolute; top: 40px; width: 100%;
+            text-align: center; z-index: 10; pointer-events: none;
+        }
+
+        .header h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #ff4d6d; font-size: 2.5rem; margin: 0;
+        }
+
+        .static-rose {
+            position: absolute; font-size: 3rem;
+            transform: translate(-50%, -50%);
+            pointer-events: none; z-index: 5;
+            animation: grow 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes grow { from { scale: 0; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+        /* SHAYARI SETTINGS: Font size increased and animation slowed down */
+        .floating-shayari {
+            position: absolute; pointer-events: none;
+            color: #d63384; 
+            font-family: 'Poppins', sans-serif; /* Clean clear font */
+            font-size: 1.8rem; /* Pehle se badi size */
+            font-weight: 600; 
+            white-space: nowrap;
+            text-shadow: 2px 2px 10px rgba(255,255,255,1);
+            z-index: 50; 
+            animation: fadeUp 4s ease-in-out forwards; /* 4 seconds tak rukega */
+            width: 100%;
+            text-align: center;
+        }
+
+        @keyframes fadeUp {
+            0% { transform: translate(-50%, 20px); opacity: 0; }
+            10% { opacity: 1; }
+            80% { opacity: 1; } /* Zyada der tak visible rahega */
+            100% { transform: translate(-50%, -120px); opacity: 0; }
+        }
+
+        .modal {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); background: white;
+            padding: 30px; border-radius: 25px; text-align: center;
+            z-index: 1000; width: 80%; max-width: 300px;
+            box-shadow: 0 0 50px rgba(255, 77, 109, 0.5);
+        }
+
+        button {
+            background: #ff4d6d; color: white; border: none;
+            padding: 12px 30px; border-radius: 25px; cursor: pointer;
+            font-weight: bold; font-size: 1rem; transition: 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+        button:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <div id="name-screen">
+        <div class="input-card">
+            <h2>Aapka naam to btao betu... ✨</h2>
+            <input type="text" id="userName" placeholder="Yahan likho...">
+            <br>
+            <button onclick="startGarden()">Enter My World ❤️</button>
+        </div>
+    </div>
+
+    <div id="garden-container" onclick="handleTap(event)">
+        <div class="header">
+            <h1 id="main-title">For <span id="display-name"></span>...</h1>
+            <p style="color: #ff758f; font-size: 1rem; font-weight: 600;">Screen par kahin bhi tap karo 🌹</p>
+        </div>
+
+        <div id="letter-modal" class="modal">
+            <div style="font-size: 3.5rem; margin-bottom: 10px;">💌</div>
+            <h2 style="font-family: 'Dancing Script', cursive; font-size: 2.2rem;">Dear <span id="letter-name"></span>, ❤️</h2>
+            <p style="color: #555; line-height: 1.6; font-size: 1.1rem;">Jitne ye phool hain, usse kahin zyada meri yaadein hain tumhare saath. Ye chota sa garden sirf tumhare liye hai!</p>
+            <button onclick="closeModal()">Keep Planting 🌹</button>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        const shayaris = [
+            "Tumhari yaad aati hai toh phool khilte hain... 🌹",
+            "Ek hi dil hai, kitni baar jeetoge? ❤️",
+            "Tum mil gaye toh har dua qubool ho gayi. ✨",
+            "Meri har khushi tumse hi shuru hoti hai. 💖",
+            "Bas tum saath rehna, baaki sab sambhal lunga. 🌸",
+            "Tumhari muskurahat meri duniya hai. 😊",
+            "Dil ki har dhadkan mein tera hi naam hai. 💓",
+            "Zindagi jannat hai, kyunki tum saath ho. 🌷",
+            "Har pal tumhein hi sochna acha lagta hai... 🥰"
+        ];
+        const elements = ['🌹', '❤️', '💖', '🌸', '✨', '🌷', '💘', '🦋'];
+
+        function startGarden() {
+            const nameInput = document.getElementById('userName').value;
+            if (nameInput.trim() === "") {
+                alert("Naam likhna bhool gaye betu! ❤️");
+                return;
+            }
+            document.getElementById('display-name').innerText = nameInput;
+            document.getElementById('letter-name').innerText = nameInput;
+            document.getElementById('name-screen').style.display = 'none';
+            document.getElementById('garden-container').style.display = 'block';
+        }
+
+        function handleTap(e) {
+            if (document.getElementById('letter-modal').style.display === 'block') return;
+            
+            count++;
+            
+            const x = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            const y = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+
+            if (x === 0 && y === 0) return;
+
+            // 1. Create Flower
+            const flower = document.createElement('div');
+            flower.className = 'static-rose';
+            flower.innerText = elements[Math.floor(Math.random() * elements.length)];
+            flower.style.left = x + 'px';
+            flower.style.top = y + 'px';
+            document.getElementById('garden-container').appendChild(flower);
+
+            // 2. Create Shayari
+            const sh = document.createElement('div');
+            sh.className = 'floating-shayari';
+            sh.innerText = shayaris[Math.floor(Math.random() * shayaris.length)];
+            sh.style.left = x + 'px';
+            sh.style.top = (y - 80) + 'px'; // Thoda upar rakha hai taaki clear dikhe
+            document.getElementById('garden-container').appendChild(sh);
+
+            // Shayari 4 seconds tak dikhegi
+            setTimeout(() => sh.remove(), 4000);
+
+            if (count === 10) {
+                setTimeout(() => {
+                    document.getElementById('letter-modal').style.display = 'block';
+                }, 1000);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('letter-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
